@@ -36,9 +36,9 @@ TICKETS = {
 CHAT_PRIVADO = {
     "titulo": "🔒 Chat Privado (#{number:03d})",
     "descricao": (
-        "Olá {usuario}, este é um canal privado entre você e a equipe.\n"
-        "Descreva sua situação com calma — o atendimento acontece aqui mesmo.\n"
-        "Use `/finalizar` quando tudo for resolvido."
+        "Fala {usuario}, este é um canal privado entre você e a equipe.\n"
+        "Vamos entender a situação, o atendimento acontece aqui mesmo.\n"
+        "Iremos `finalizar` o canal quando tudo for resolvido."
     ),
     "criado": "✅ Chat privado criado: {channel}",
     "finalizando": "Gerando transcrição e finalizando o chat...",
@@ -51,6 +51,7 @@ CHAT_PRIVADO = {
     ),
     "cancelado": "Finalização cancelada.",
     "sem_permissao": "Você não tem permissão para usar este comando.",
+    "sem_permissao_finalizar": "Somente membros autorizados podem finalizar o chat.",
     "fora_do_chat": "Este comando só pode ser usado em um chat criado por `/abrirchat`.",
     "sem_permissoes_resposta": "Somente quem executou `/finalizar` pode confirmar.",
     "categoria_nao_encontrada": "A categoria configurada (`{env_key}`) não foi encontrada.",

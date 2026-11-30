@@ -23,15 +23,23 @@ def _allowed_role_ids() -> tuple[int, ...]:
     return _env_ids("CHAT_ROLE_IDS", CHAT_ROLE_IDS)
 
 
+def _tem_cargo_permitido(member: discord.Member) -> bool:
+    allowed = _allowed_role_ids()
+    return any(role.id in allowed for role in member.roles)
+
+
 async def pode_usar_chat(interaction: discord.Interaction) -> bool:
-    """Libera os comandos para os cargos configurados (ou administradores)."""
+    """Libera /abrirchat para os cargos configurados (ou administradores)."""
     member = interaction.user
     if not isinstance(member, discord.Member):
         return False
-    if member.guild_permissions.administrator:
-        return True
-    allowed = _allowed_role_ids()
-    return any(role.id in allowed for role in member.roles)
+    return member.guild_permissions.administrator or _tem_cargo_permitido(member)
+
+
+async def pode_finalizar_chat(interaction: discord.Interaction) -> bool:
+    """Libera /finalizar exclusivamente para os cargos configurados em CHAT_ROLE_IDS."""
+    member = interaction.user
+    return isinstance(member, discord.Member) and _tem_cargo_permitido(member)
 
 
 def _get_categoria(guild: discord.Guild) -> tuple[discord.CategoryChannel | None, str | None]:
@@ -149,8 +157,8 @@ class ChatPrivado(commands.Cog):
         if not (interaction.channel.topic or "").startswith(CHAT_TOPIC_PREFIX):
             await interaction.response.send_message(CHAT_PRIVADO["fora_do_chat"], ephemeral=True)
             return
-        if not await pode_usar_chat(interaction):
-            await interaction.response.send_message(CHAT_PRIVADO["sem_permissao"], ephemeral=True)
+        if not await pode_finalizar_chat(interaction):
+            await interaction.response.send_message(CHAT_PRIVADO["sem_permissao_finalizar"], ephemeral=True)
             return
 
         embed = discord.Embed(
