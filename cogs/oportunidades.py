@@ -1,7 +1,7 @@
-import os
 import discord
 from discord import app_commands
 from discord.ext import commands
+from cogs.configuracao import get_config_id
 from mensagens import OPORTUNIDADES
 
 
@@ -22,7 +22,7 @@ class OportunidadeModal(discord.ui.Modal, title="Publicar Oportunidade"):
     async def on_submit(self, interaction: discord.Interaction) -> None:
         if not interaction.guild:
             return
-        channel_id = int(os.getenv(self.target_env_key, "0") or 0)
+        channel_id = await get_config_id(self.target_env_key)
         channel = interaction.guild.get_channel(channel_id) if channel_id else None
         if not isinstance(channel, (discord.TextChannel, discord.ForumChannel)):
             await interaction.response.send_message(

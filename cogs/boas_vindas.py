@@ -1,11 +1,11 @@
-import os
 import discord
 from discord.ext import commands
+from cogs.configuracao import get_config_id
 from mensagens import BOAS_VINDAS
 
 
-def _get_text_channel(guild: discord.Guild, env_key: str) -> discord.TextChannel | None:
-    channel_id = int(os.getenv(env_key, "0") or 0)
+async def _get_text_channel(guild: discord.Guild, env_key: str) -> discord.TextChannel | None:
+    channel_id = await get_config_id(env_key)
     if not channel_id:
         return None
     ch = guild.get_channel(channel_id)
@@ -20,7 +20,7 @@ class BoasVindas(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member) -> None:
-        role_id = int(os.getenv("AUTOROLE_ID", "0") or 0)
+        role_id = await get_config_id("AUTOROLE_ID")
         if role_id:
             role = member.guild.get_role(role_id)
             if role:
@@ -29,7 +29,7 @@ class BoasVindas(commands.Cog):
                 except discord.Forbidden:
                     pass
 
-        channel = _get_text_channel(member.guild, "WELCOME_CHANNEL_ID")
+        channel = await _get_text_channel(member.guild, "WELCOME_CHANNEL_ID")
         if channel:
             embed = discord.Embed(
                 title=BOAS_VINDAS["entrada_titulo"],
@@ -45,7 +45,7 @@ class BoasVindas(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member) -> None:
-        channel = _get_text_channel(member.guild, "GOODBYE_CHANNEL_ID") or _get_text_channel(
+        channel = await _get_text_channel(member.guild, "GOODBYE_CHANNEL_ID") or await _get_text_channel(
             member.guild, "WELCOME_CHANNEL_ID"
         )
         if channel:

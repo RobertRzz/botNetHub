@@ -43,6 +43,14 @@ async def init_db() -> None:
             )
             """
         )
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS bot_config (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            )
+            """
+        )
         await db.execute("INSERT OR IGNORE INTO ticket_counter (id, last_number) VALUES (1, 0)")
         await db.execute("INSERT OR IGNORE INTO chat_counter (id, last_number) VALUES (1, 0)")
         await db.commit()

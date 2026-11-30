@@ -1,9 +1,10 @@
 """Transcrição de canais compartilhada entre tickets e chats privados."""
 
 import io
-import os
 
 import discord
+
+from cogs.configuracao import get_config_id
 
 HISTORY_LIMIT = 300
 
@@ -21,7 +22,7 @@ async def transcrever_para_logs(
         lines.append(f"[{timestamp}] {msg.author} ({msg.author.id}): {msg.content}")
 
     transcript = "\n".join(lines) or "Sem mensagens registradas."
-    log_id = int(os.getenv("LOGS_CHANNEL_ID", "0") or 0)
+    log_id = await get_config_id("LOGS_CHANNEL_ID")
     log_ch = guild.get_channel(log_id) if log_id else None
     if isinstance(log_ch, discord.TextChannel):
         file = discord.File(io.BytesIO(transcript.encode("utf-8")), filename=f"{channel.name}.txt")

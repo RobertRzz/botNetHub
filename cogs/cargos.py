@@ -1,7 +1,7 @@
-import os
 import discord
 from discord import app_commands
 from discord.ext import commands
+from cogs.configuracao import get_config_id
 
 ROLE_OPTIONS = [
     ("Tráfego Pago", "📊", "ROLE_TRAFEGO_ID"),
@@ -27,7 +27,7 @@ class RoleButton(discord.ui.Button):
     async def callback(self, interaction: discord.Interaction) -> None:
         if not interaction.guild or not isinstance(interaction.user, discord.Member):
             return
-        role_id = int(os.getenv(self.env_key, "0") or 0)
+        role_id = await get_config_id(self.env_key)
         role = interaction.guild.get_role(role_id) if role_id else None
         if not role:
             await interaction.response.send_message(

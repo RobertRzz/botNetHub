@@ -1,7 +1,7 @@
-import os
 import discord
 from discord import app_commands
 from discord.ext import commands
+from cogs.configuracao import get_config_id
 
 
 async def _send_to_text_or_forum(
@@ -27,7 +27,7 @@ class Comunidade(commands.Cog):
         if not interaction.guild:
             return
 
-        channel_id = int(os.getenv("SUGESTOES_CHANNEL_ID", "0") or 0)
+        channel_id = await get_config_id("SUGESTOES_CHANNEL_ID")
         channel = interaction.guild.get_channel(channel_id) if channel_id else None
         if not isinstance(channel, (discord.TextChannel, discord.ForumChannel)):
             if isinstance(interaction.channel, (discord.TextChannel, discord.ForumChannel)):
@@ -59,7 +59,7 @@ class Comunidade(commands.Cog):
         if not interaction.guild:
             return
 
-        channel_id = int(os.getenv("CHANGELOG_CHANNEL_ID", "0") or 0)
+        channel_id = await get_config_id("CHANGELOG_CHANNEL_ID")
         channel = (interaction.guild.get_channel(channel_id) if channel_id else None) or interaction.channel
         if not isinstance(channel, (discord.TextChannel, discord.ForumChannel)):
             await interaction.response.send_message("Não foi possível publicar neste canal.", ephemeral=True)

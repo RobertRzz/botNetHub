@@ -1,8 +1,9 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
-from database import next_ticket_number
+from cogs.configuracao import get_config_id
 from cogs.transcricao import transcrever_para_logs
+from database import next_ticket_number
 
 STAFF_ROLES = {"STAFF", "Administrador", "Moderador"}
 TICKET_CATEGORIES = [
@@ -47,7 +48,10 @@ class TicketButton(discord.ui.Button):
         number = await next_ticket_number()
         channel_name = f"ticket-{self.slug}-{number:03d}"
 
-        category = discord.utils.get(interaction.guild.categories, name="VALIDAÇÃO & SUPORTE")
+        category_id = await get_config_id("TICKET_CATEGORY_ID")
+        category = interaction.guild.get_channel(category_id) if category_id else None
+        if not isinstance(category, discord.CategoryChannel):
+            category = discord.utils.get(interaction.guild.categories, name="VALIDAÇÃO & SUPORTE")
         overwrites = {
             interaction.guild.default_role: discord.PermissionOverwrite(view_channel=False),
             interaction.user: discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True),

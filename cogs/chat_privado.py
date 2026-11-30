@@ -1,10 +1,10 @@
-import os
 import re
 
 import discord
 from discord import app_commands
 from discord.ext import commands
 
+from cogs.configuracao import get_config_id, get_config_ids
 from cogs.transcricao import transcrever_para_logs
 from database import next_chat_number
 from mensagens import CHAT_PRIVADO
@@ -13,18 +13,12 @@ CHAT_ROLE_IDS = (1576019077837754639, 1576020186874511501)
 CHAT_TOPIC_PREFIX = "Chat privado |"
 
 
-def _env_ids(env_key: str, fallback: tuple[int, ...] = ()) -> tuple[int, ...]:
-    raw = os.getenv(env_key, "")
-    ids = tuple(int(x.strip()) for x in raw.split(",") if x.strip().isdigit())
-    return ids or fallback
+async def _allowed_role_ids() -> tuple[int, ...]:
+    return await get_config_ids("CHAT_ROLE_IDS", CHAT_ROLE_IDS)
 
 
-def _allowed_role_ids() -> tuple[int, ...]:
-    return _env_ids("CHAT_ROLE_IDS", CHAT_ROLE_IDS)
-
-
-def _tem_cargo_permitido(member: discord.Member) -> bool:
-    allowed = _allowed_role_ids()
+async def _tem_cargo_permitido(member: discord.Member) -> bool:
+    allowed = await _allowed_role_ids()
     return any(role.id in allowed for role in member.roles)
 
 
@@ -33,19 +27,19 @@ async def pode_usar_chat(interaction: discord.Interaction) -> bool:
     member = interaction.user
     if not isinstance(member, discord.Member):
         return False
-    return member.guild_permissions.administrator or _tem_cargo_permitido(member)
+    return member.guild_permissions.administrator or await _tem_cargo_permitido(member)
 
 
 async def pode_finalizar_chat(interaction: discord.Interaction) -> bool:
     """Libera /finalizar exclusivamente para os cargos configurados em CHAT_ROLE_IDS."""
     member = interaction.user
-    return isinstance(member, discord.Member) and _tem_cargo_permitido(member)
+    return isinstance(member, discord.Member) and await _tem_cargo_permitido(member)
 
 
-def _get_categoria(guild: discord.Guild) -> tuple[discord.CategoryChannel | None, str | None]:
+async def _get_categoria(guild: discord.Guild) -> tuple[discord.CategoryChannel | None, str | None]:
     """Usa CHAT_CATEGORY_ID e, se vazio, faz fallback para TICKET_CATEGORY_ID."""
     for env_key in ("CHAT_CATEGORY_ID", "TICKET_CATEGORY_ID"):
-        category_id = int(os.getenv(env_key, "0") or 0)
+        category_id = await get_config_id(env_key)
         if not category_id:
             continue
         channel = guild.get_channel(category_id)
@@ -108,7 +102,7 @@ class ChatPrivado(commands.Cog):
             await interaction.response.send_message(CHAT_PRIVADO["sem_permissao"], ephemeral=True)
             return
 
-        category, missing_key = _get_categoria(interaction.guild)
+        category, missing_key = await _get_categoria(interaction.guild)
         if missing_key:
             await interaction.response.send_message(
                 CHAT_PRIVADO["categoria_nao_encontrada"].format(env_key=missing_key), ephemeral=True
@@ -125,7 +119,7 @@ class ChatPrivado(commands.Cog):
             usuario: allow,
             interaction.user: allow,
         }
-        for role_id in _allowed_role_ids():
+        for role_id in await _allowed_role_ids():
             role = interaction.guild.get_role(role_id) or discord.Object(id=role_id)
             overwrites[role] = allow
         if interaction.guild.me:

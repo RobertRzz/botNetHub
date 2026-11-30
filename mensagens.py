@@ -57,6 +57,23 @@ CHAT_PRIVADO = {
     "categoria_nao_encontrada": "A categoria configurada (`{env_key}`) não foi encontrada.",
 }
 
+UTILIDADES = {
+    "categoria_padrao": "Outros",
+    "ajuda_titulo": "🤖 Comandos disponíveis",
+    "ajuda_descricao": "**{total} comandos** registrados, agrupados por módulo:",
+    "ajuda_rodape": "Use / no chat do Discord para ver os comandos com autocomplete.",
+    "status_titulo": "📊 Status do bot",
+    "status_rodape": "Uptime contado desde o carregamento do cog.",
+    "config_titulo": "⚙️ Configuração atual",
+    "config_descricao": (
+        "Overrides ficam no banco e valem na hora; `· override` marca o que foi alterado.\n"
+        "✅ configurado · ⚪ vazio · ⚠️ ID não encontrado no servidor."
+    ),
+    "config_log_titulo": "⚙️ Configuração alterada",
+    "set_ok": "✅ `{key}` alterado: `{old}` → `{new}`.",
+    "reset_ok": "✅ `{key}` restaurado para o `.env`: `{value}`.",
+}
+
 SEGURANCA = {
     "anti_convite": "{member}, não é permitido enviar convites de outros servidores aqui.",
     "anti_golpe": "🚨 **Anti-Golpe:** {member} teve mensagem removida e recebeu timeout de 10m.",

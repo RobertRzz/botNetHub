@@ -1,4 +1,3 @@
-import os
 import re
 import time
 from collections import defaultdict, deque
@@ -7,6 +6,7 @@ import aiosqlite
 import discord
 from discord import app_commands
 from discord.ext import commands
+from cogs.configuracao import get_config_id, get_config_ids
 from database import DB_PATH
 
 STAFF_ROLES = {"STAFF", "Administrador", "Moderador"}
@@ -16,16 +16,15 @@ SPAM_WINDOW_SECONDS = 6
 SPAM_MAX_MESSAGES = 5
 
 
-def is_staff(member: discord.Member) -> bool:
+async def is_staff(member: discord.Member) -> bool:
     if member.guild_permissions.administrator:
         return True
-    raw_ids = os.getenv("STAFF_ROLE_IDS", "")
-    staff_ids = {int(x.strip()) for x in raw_ids.split(",") if x.strip().isdigit()}
-    return any(r.id in staff_ids for r in member.roles)
+    staff_ids = set(await get_config_ids("STAFF_ROLE_IDS"))
+    return any(role.id in staff_ids for role in member.roles)
 
 
 async def get_log_channel(guild: discord.Guild) -> discord.TextChannel | None:
-    channel_id = int(os.getenv("LOGS_CHANNEL_ID", "0") or 0)
+    channel_id = await get_config_id("LOGS_CHANNEL_ID")
     if not channel_id:
         return None
     ch = guild.get_channel(channel_id)
@@ -63,7 +62,7 @@ class Seguranca(commands.Cog):
     async def on_message(self, message: discord.Message) -> None:
         if message.author.bot or not message.guild or not isinstance(message.author, discord.Member):
             return
-        if is_staff(message.author):
+        if await is_staff(message.author):
             return
 
         content_lower = message.content.lower()

@@ -21,6 +21,7 @@ COGS = [
     "cogs.chat_privado",
     "cogs.reputacao",
     "cogs.oportunidades",
+    "cogs.utilidades",
 ]
 
 
