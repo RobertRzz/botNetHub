@@ -1,9 +1,8 @@
-import io
-import os
 import discord
 from discord import app_commands
 from discord.ext import commands
 from database import next_ticket_number
+from cogs.transcricao import transcrever_para_logs
 
 STAFF_ROLES = {"STAFF", "Administrador", "Moderador"}
 TICKET_CATEGORIES = [
@@ -25,20 +24,12 @@ class CloseTicketView(discord.ui.View):
 
         await interaction.response.send_message("Gerando transcrição e fechando o ticket...")
 
-        lines = []
-        async for msg in interaction.channel.history(limit=300, oldest_first=True):
-            timestamp = msg.created_at.strftime("%Y-%m-%d %H:%M")
-            lines.append(f"[{timestamp}] {msg.author} ({msg.author.id}): {msg.content}")
-
-        transcript = "\n".join(lines) or "Sem mensagens registradas."
-        log_id = int(os.getenv("LOGS_CHANNEL_ID", "0") or 0)
-        log_ch = interaction.guild.get_channel(log_id) if log_id else None
-        if isinstance(log_ch, discord.TextChannel):
-            file = discord.File(io.BytesIO(transcript.encode("utf-8")), filename=f"{interaction.channel.name}.txt")
-            await log_ch.send(
-                f"📁 **Ticket fechado:** `{interaction.channel.name}` por {interaction.user.mention}",
-                file=file,
-            )
+        await transcrever_para_logs(
+            interaction.guild,
+            interaction.channel,
+            interaction.user,
+            titulo="Ticket fechado",
+        )
 
         await interaction.channel.delete(reason=f"Ticket fechado por {interaction.user}")
 

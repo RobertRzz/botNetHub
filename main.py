@@ -18,6 +18,7 @@ COGS = [
     "cogs.seguranca",
     "cogs.cargos",
     "cogs.tickets",
+    "cogs.chat_privado",
     "cogs.reputacao",
     "cogs.oportunidades",
 ]

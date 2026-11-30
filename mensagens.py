@@ -33,6 +33,29 @@ TICKETS = {
     "fechando": "Gerando transcrição e fechando o ticket...",
 }
 
+CHAT_PRIVADO = {
+    "titulo": "🔒 Chat Privado (#{number:03d})",
+    "descricao": (
+        "Olá {usuario}, este é um canal privado entre você e a equipe.\n"
+        "Descreva sua situação com calma — o atendimento acontece aqui mesmo.\n"
+        "Use `/finalizar` quando tudo for resolvido."
+    ),
+    "criado": "✅ Chat privado criado: {channel}",
+    "finalizando": "Gerando transcrição e finalizando o chat...",
+    "finalizado": "✅ Chat finalizado. A transcrição foi enviada para as logs.",
+    "finalizado_sem_log": "✅ Chat finalizado, mas a transcrição não foi enviada: canal de logs não encontrado.",
+    "confirmar_titulo": "Finalizar chat?",
+    "confirmar_descricao": (
+        "O chat `{channel}` será transcrito para as logs e **excluído**.\n"
+        "Essa ação não pode ser desfeita."
+    ),
+    "cancelado": "Finalização cancelada.",
+    "sem_permissao": "Você não tem permissão para usar este comando.",
+    "fora_do_chat": "Este comando só pode ser usado em um chat criado por `/abrirchat`.",
+    "sem_permissoes_resposta": "Somente quem executou `/finalizar` pode confirmar.",
+    "categoria_nao_encontrada": "A categoria configurada (`{env_key}`) não foi encontrada.",
+}
+
 SEGURANCA = {
     "anti_convite": "{member}, não é permitido enviar convites de outros servidores aqui.",
     "anti_golpe": "🚨 **Anti-Golpe:** {member} teve mensagem removida e recebeu timeout de 10m.",

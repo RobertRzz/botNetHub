@@ -35,7 +35,16 @@ async def init_db() -> None:
             )
             """
         )
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS chat_counter (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                last_number INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
         await db.execute("INSERT OR IGNORE INTO ticket_counter (id, last_number) VALUES (1, 0)")
+        await db.execute("INSERT OR IGNORE INTO chat_counter (id, last_number) VALUES (1, 0)")
         await db.commit()
 
 
@@ -45,5 +54,15 @@ async def next_ticket_number() -> int:
         await db.execute("UPDATE ticket_counter SET last_number = last_number + 1 WHERE id = 1")
         await db.commit()
         async with db.execute("SELECT last_number FROM ticket_counter WHERE id = 1") as cursor:
+            row = await cursor.fetchone()
+            return row[0] if row else 1
+
+
+async def next_chat_number() -> int:
+    """Retorna e incrementa o número sequencial de chats privados."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute("UPDATE chat_counter SET last_number = last_number + 1 WHERE id = 1")
+        await db.commit()
+        async with db.execute("SELECT last_number FROM chat_counter WHERE id = 1") as cursor:
             row = await cursor.fetchone()
             return row[0] if row else 1
