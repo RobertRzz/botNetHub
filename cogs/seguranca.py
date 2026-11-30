@@ -223,6 +223,28 @@ class Seguranca(commands.Cog):
         )
         await interaction.response.send_message(f"🔒 {channel.mention} trancado.", ephemeral=True)
 
+    @app_commands.command(name="unlock", description="Destranca o canal atual para membros enviarem mensagens.")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(manage_channels=True)
+    async def unlock(self, interaction: discord.Interaction) -> None:
+        channel = interaction.channel
+        if not isinstance(channel, discord.TextChannel):
+            await interaction.response.send_message("Este comando só funciona em canais de texto.", ephemeral=True)
+            return
+
+        overwrite = channel.overwrites_for(interaction.guild.default_role)
+        if overwrite.send_messages is not False:
+            await interaction.response.send_message("🔓 Este canal não está trancado.", ephemeral=True)
+            return
+
+        overwrite.send_messages = None
+        await channel.set_permissions(
+            interaction.guild.default_role,
+            overwrite=overwrite,
+            reason=f"Canal destrancado por {interaction.user}",
+        )
+        await interaction.response.send_message(f"🔓 {channel.mention} destrancado.", ephemeral=True)
+
     @app_commands.command(name="slowmode", description="Define o slowmode do canal atual (0 desliga).")
     @app_commands.guild_only()
     @app_commands.checks.has_permissions(manage_channels=True)
