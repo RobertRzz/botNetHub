@@ -1,4 +1,3 @@
-import platform
 import time
 from collections import defaultdict
 
@@ -173,12 +172,6 @@ class Utilidades(commands.Cog):
         embed.add_field(name="👥 Membros", value=str(members), inline=True)
         embed.add_field(name="🔒 Chats ativos", value=str(chats), inline=True)
         embed.add_field(name="🎫 Tickets ativos", value=str(tickets), inline=True)
-        embed.add_field(name="🧩 Cogs", value=f"{len(self.bot.cogs)} carregados", inline=True)
-        embed.add_field(
-            name="🐍 Versão",
-            value=f"discord.py {discord.__version__} · Python {platform.python_version()}",
-            inline=True,
-        )
         embed.set_footer(text=UTILIDADES["status_rodape"])
         await interaction.response.send_message(embed=embed, ephemeral=True)
 

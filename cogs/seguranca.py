@@ -201,6 +201,48 @@ class Seguranca(commands.Cog):
         deleted = await interaction.channel.purge(limit=quantidade)
         await interaction.followup.send(f"🧹 {len(deleted)} mensagens apagadas.", ephemeral=True)
 
+    @app_commands.command(name="lock", description="Tranca o canal atual para membros enviarem mensagens.")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(manage_channels=True)
+    async def lock(self, interaction: discord.Interaction) -> None:
+        channel = interaction.channel
+        if not isinstance(channel, discord.TextChannel):
+            await interaction.response.send_message("Este comando só funciona em canais de texto.", ephemeral=True)
+            return
+
+        overwrite = channel.overwrites_for(interaction.guild.default_role)
+        if overwrite.send_messages is False:
+            await interaction.response.send_message("🔒 Este canal já está trancado.", ephemeral=True)
+            return
+
+        overwrite.send_messages = False
+        await channel.set_permissions(
+            interaction.guild.default_role,
+            overwrite=overwrite,
+            reason=f"Canal trancado por {interaction.user}",
+        )
+        await interaction.response.send_message(f"🔒 {channel.mention} trancado.", ephemeral=True)
+
+    @app_commands.command(name="slowmode", description="Define o slowmode do canal atual (0 desliga).")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(manage_channels=True)
+    @app_commands.describe(segundos="Delay entre mensagens, de 0 a 21600 segundos.")
+    async def slowmode(
+        self, interaction: discord.Interaction, segundos: app_commands.Range[int, 0, 21600]
+    ) -> None:
+        channel = interaction.channel
+        if not isinstance(channel, discord.TextChannel):
+            await interaction.response.send_message("Este comando só funciona em canais de texto.", ephemeral=True)
+            return
+
+        await channel.edit(slowmode_delay=segundos, reason=f"Slowmode definido por {interaction.user}")
+        if segundos:
+            await interaction.response.send_message(
+                f"🐌 Slowmode de **{segundos}s** ativado em {channel.mention}.", ephemeral=True
+            )
+        else:
+            await interaction.response.send_message(f"🐌 Slowmode desligado em {channel.mention}.", ephemeral=True)
+
     @app_commands.command(name="kick", description="Expulsa um membro do servidor.")
     @app_commands.checks.has_permissions(kick_members=True)
     async def kick(self, interaction: discord.Interaction, membro: discord.Member, motivo: str = "Não informado") -> None:
